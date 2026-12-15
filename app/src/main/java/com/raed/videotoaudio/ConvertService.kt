@@ -34,7 +34,7 @@ class ConvertService : Service() {
         createChannel()
         val type = if (Build.VERSION.SDK_INT >= 35) ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROCESSING
                    else ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC
-        ServiceCompat.startForeground(this, NOTIF_ID, progressNotification(), type)
+        startForeground(NOTIF_ID, progressNotification(), type)
         if (!Store.running) {
             Store.running = true
             Store.cancelRequested = false

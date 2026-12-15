@@ -109,11 +109,12 @@ object Converter {
             val mime = fmt.getString(MediaFormat.KEY_MIME)!!
             val durUs = if (fmt.containsKey(MediaFormat.KEY_DURATION)) fmt.getLong(MediaFormat.KEY_DURATION) else 0L
 
-            codec = try { MediaCodec.createDecoderByType(mime) } catch (e: Exception) {
+            val dec: MediaCodec = try { MediaCodec.createDecoderByType(mime) } catch (e: Exception) {
                 throw Exception("صيغة الصوت غير مدعومة ($mime)")
             }
-            codec.configure(fmt, null, null, 0)
-            codec.start()
+            codec = dec
+            dec.configure(fmt, null, null, 0)
+            dec.start()
 
             BufferedOutputStream(FileOutputStream(outFile), 256 * 1024).use { os ->
                 os.write(Id3.build(title, title, cover))
@@ -143,27 +144,27 @@ object Converter {
                 while (!outEos) {
                     if (isCancelled()) throw CancelledException()
                     if (!inEos) {
-                        val ii = codec.dequeueInputBuffer(5_000)
+                        val ii = dec.dequeueInputBuffer(5_000)
                         if (ii >= 0) {
-                            val buf = codec.getInputBuffer(ii)!!
+                            val buf = dec.getInputBuffer(ii)!!
                             val n = ex.readSampleData(buf, 0)
                             if (n < 0) {
-                                codec.queueInputBuffer(ii, 0, 0, 0, MediaCodec.BUFFER_FLAG_END_OF_STREAM)
+                                dec.queueInputBuffer(ii, 0, 0, 0, MediaCodec.BUFFER_FLAG_END_OF_STREAM)
                                 inEos = true
                             } else {
-                                codec.queueInputBuffer(ii, 0, n, max(0L, ex.sampleTime), 0)
+                                dec.queueInputBuffer(ii, 0, n, max(0L, ex.sampleTime), 0)
                                 ex.advance()
                             }
                         }
                     }
-                    val oi = codec.dequeueOutputBuffer(info, 5_000)
+                    val oi = dec.dequeueOutputBuffer(info, 5_000)
                     if (oi == MediaCodec.INFO_OUTPUT_FORMAT_CHANGED) {
-                        setup(codec.outputFormat)
+                        setup(dec.outputFormat)
                     } else if (oi >= 0) {
                         lastOut = System.currentTimeMillis()
                         if (info.size > 0) {
-                            if (enc == null || srcCh == 0) setup(codec.outputFormat)
-                            val ob = codec.getOutputBuffer(oi)!!
+                            if (enc == null || srcCh == 0) setup(dec.outputFormat)
+                            val ob = dec.getOutputBuffer(oi)!!
                             ob.position(info.offset); ob.limit(info.offset + info.size)
                             val needed = info.size / bytesPerSample(srcEnc)
                             if (inBuf.size < needed) inBuf = ShortArray(needed)
@@ -190,7 +191,7 @@ object Converter {
                                 }
                             }
                         }
-                        codec.releaseOutputBuffer(oi, false)
+                        dec.releaseOutputBuffer(oi, false)
                         if (info.flags and MediaCodec.BUFFER_FLAG_END_OF_STREAM != 0) outEos = true
                     } else if (inEos && System.currentTimeMillis() - lastOut > 8_000) {
                         break // decoder stalled after end of input; keep what we have

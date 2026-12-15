@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <!-- play triangle -->
+    <path android:fillColor="#FFFFFF" android:pathData="M33,38 L33,70 Q33,74 36.5,72 L56,57 Q59,54 56,51 L36.5,36 Q33,34 33,38z"/>
+    <!-- waveform bars -->
+    <path android:fillColor="#FFFFFF" android:pathData="M62,47 a2.5,2.5 0 0 1 5,0 v14 a2.5,2.5 0 0 1 -5,0z"/>
+    <path android:fillColor="#FFFFFF" android:pathData="M69,40 a2.5,2.5 0 0 1 5,0 v28 a2.5,2.5 0 0 1 -5,0z"/>
+    <path android:fillColor="#FFFFFF" android:pathData="M76,44 a2.5,2.5 0 0 1 5,0 v20 a2.5,2.5 0 0 1 -5,0z"/>
+</vector>

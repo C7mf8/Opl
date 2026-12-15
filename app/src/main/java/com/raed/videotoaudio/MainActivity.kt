@@ -74,6 +74,10 @@ class MainActivity : Activity() {
                 pageReady = true
                 pushInsets()
                 schedulePush()
+                Thread {
+                    val report = App.takeCrashReport(this@MainActivity) ?: return@Thread
+                    main.post { web.evaluateJavascript("window.showCrash&&showCrash(" + org.json.JSONObject.quote(report) + ")", null) }
+                }.start()
             }
         }
         web.addJavascriptInterface(Bridge(), "Android")
@@ -253,6 +257,13 @@ class MainActivity : Activity() {
         @JavascriptInterface fun share(id: Int) {
             val uri = Store.find(id)?.outUri ?: return
             main.post { shareUris(arrayListOf(uri)) }
+        }
+        @JavascriptInterface fun copy(text: String) {
+            main.post {
+                getSystemService(android.content.ClipboardManager::class.java)
+                    .setPrimaryClip(ClipData.newPlainText("crash", text))
+                toast("تم النسخ")
+            }
         }
         @JavascriptInterface fun shareAll() {
             val uris = ArrayList(Store.items().mapNotNull { it.outUri })

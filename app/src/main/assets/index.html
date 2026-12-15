@@ -239,6 +239,14 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
   </div>
 </div>
 
+<div class="sheet" id="crashSheet">
+  <div class="grab"></div>
+  <h3>التطبيق توقف المرة السابقة</h3>
+  <p style="color:var(--sub);font-size:14px;line-height:1.6;margin-bottom:12px">انسخ التقرير وأرسله حتى يتصلّح السبب.</p>
+  <pre id="crashTxt" style="direction:ltr;text-align:left;white-space:pre-wrap;word-break:break-all;font-size:11px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;max-height:40vh;overflow:auto;-webkit-user-select:text;user-select:text"></pre>
+  <button class="big-btn" id="crashCopy" style="width:100%;justify-content:center;margin-top:14px">نسخ التقرير</button>
+</div>
+
 <div class="toast" id="toast"></div>
 
 <script>
@@ -385,6 +393,8 @@ let openSheet=null;
 function show(id){ openSheet=$(id); openSheet.classList.add('show'); $('#scrim').classList.add('show'); haptic(); }
 function hide(){ if(!openSheet) return false; openSheet.classList.remove('show'); $('#scrim').classList.remove('show'); openSheet=null; return true; }
 window.handleBack=()=>hide();
+window.showCrash=t=>{ $('#crashTxt').textContent=t; show('#crashSheet'); };
+$('#crashCopy').onclick=()=>{ const t=$('#crashTxt').textContent; if(hasNative) A.copy(t); else { try{navigator.clipboard.writeText(t)}catch(e){} toast('تم النسخ'); } };
 $('#scrim').onclick=hide;
 $('#btnSettings').onclick=()=>{ paintSettings(); show('#setSheet'); };
 $('#btnMore').onclick=()=>show('#moreSheet');
